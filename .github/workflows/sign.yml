@@ -1,0 +1,26 @@
+name: Sign ParcelReminder
+
+on:
+  push:
+    paths:
+      - "*.shortcut"
+  workflow_dispatch:
+
+jobs:
+  sign:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sign shortcuts
+        run: |
+          mkdir -p signed
+          for f in *.shortcut; do
+            [ -e "$f" ] || continue
+            echo "Signing $f"
+            shortcuts sign --mode anyone --input "$f" --output "signed/$f"
+          done
+          ls -l signed
+      - uses: actions/upload-artifact@v4
+        with:
+          name: signed-shortcuts
+          path: signed/
